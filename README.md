@@ -1,137 +1,126 @@
-<a>
-    <picture>
-    <source media="(prefers-color-scheme: dark)" alt="OnlyChat" srcset="./Banner.png" />
-    <img alt="OnlyChat" src="./Banner.png" />
-    </picture>
-</a>
+<!-- Banner: add docs/banner.png here -->
 
-<h4 align="center">
-    <a href="https://onlychatv1.netlify.app/">Website</a> |
-    <a href="#features">Features</a> |
-    <a href="#prerequisites">Prerequisites</a> |
-    <a href="#installation--setup">Setup</a> |
-    <a href="#usage">Usage</a>
-</h4>
+<h1 align="center">OnlyChat</h1>
 
-<div align="center">
-  <h2>
-    A room-based chat application built on <br />
-    <a href="https://socket.io/">Socket IO</a> <br />
-    <br />
-  </h2>
-</div>
-
-<br />
-
-
-[!(OnlyChat Preview)](https://github.com/user-attachments/assets/419ff8f7-4aec-49e6-8c0c-a1867c02eaeb)
-
+<p align="center">A room-based chat app over Socket.IO — pick a nickname and a room, and messages land for everyone in that room in real time.</p>
 
 <p align="center">
-  Chat from anywhere, anytime you want.
+  <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
+  <img alt="Socket.IO" src="https://img.shields.io/badge/Socket.IO-4-010101?logo=socketdotio&logoColor=white" />
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-Express_+_Socket.IO-339933?logo=nodedotjs&logoColor=white" />
+  <img alt="Netlify" src="https://img.shields.io/badge/Deployed-Netlify-00C7B7?logo=netlify&logoColor=white" />
+  <a href="https://onlychatv1.netlify.app/"><img alt="Live Demo" src="https://img.shields.io/badge/Live_Demo-Open-2ea44f?logo=netlify&logoColor=white" /></a>
 </p>
+
+## What is OnlyChat?
+
+OnlyChat is a deliberately small chat application: no accounts, no database — you type a username and a room id, and you are in. The server keeps a Socket.IO room per id and rebroadcasts messages to that room only, which makes it a compact reference for realtime fan-out. It is useful as a teaching example or as a base for a room-scoped chat feature.
+
+## Screenshots
+
+| Join a room | Chatting as "Alex" |
+| --- | --- |
+| ![Join a room](docs/screenshots/01-join-room.jpg) | ![Chat view](docs/screenshots/02-chat-alex.jpg) |
+
+![Second user in the same room](docs/screenshots/03-chat-jordan.jpg)
 
 ## Features
 
-- 💬 **Room-Based Chats**: Users can create or join different rooms for topic-specific conversations.
-- ⚡ **Real-Time Messaging**: Messages sent in a room are instantly received by all users in that room.
-- 👤 **User Nicknames**: Users can set a nickname when joining a chat room.
-- 📱 **Responsive Design**: The app works well on both desktop and mobile devices.
+### Implemented
 
-## Prerequisites
+| Area | What it does | Where |
+| --- | --- | --- |
+| Room join | Username + room id form; the username is kept in `localStorage` | `client/src/App.js` |
+| Realtime messaging | `join_room` and `send_message` events, with `receive_message` broadcast to the room | `server/index.js` |
+| Room isolation | Server uses `socket.to(room).emit(...)`, so messages do not leak across rooms | `server/index.js` |
+| Message list | Auto-scrolling message pane | `react-scroll-to-bottom` in `client/src/Chat.js` |
+| Visuals | Animated particle background on the join screen | `react-tsparticles` |
 
-- **Node.js**: To handle the backend and WebSocket connections.
-- **Socket.io**: For real-time, bidirectional communication between clients and the server.
-- **Text Editor**: Like VS Code, or Sublime Text
+### Status / Roadmap
 
-## Technologies Used
+- **No persistence.** Messages exist only in each browser's state; there is no database, history or offline delivery.
+- **No authentication.** Any client can claim any nickname or room, so this is not safe for private conversations.
+- **The client points at a deployed server.** `client/src/App.js` connects to `https://chat-app-server-fwg2.onrender.com/`; the localhost line is commented out. Change it to run fully locally.
 
-- [React.js](https://react.dev/): Frontend JavaScript library used to build the user interface and manage application state.
-- [Express.js](https://expressjs.com/): A web framework for Node.js, used to build the backend and handle routes.
-- [Node.js](https://nodejs.org/en): Backend runtime for handling server-side operations and WebSocket connections.
-- [Socket.io](https://socket.io/): Library for enabling real-time, bidirectional communication between the server and clients.
+## Architecture
 
-## Installation & Setup
+```
+Chat-App/
+├─ client/                 # Create React App client
+│  └─ src/
+│     ├─ App.js            # join form, socket connection
+│     ├─ Chat.js           # message list and input
+│     └─ index.js
+├─ server/
+│  └─ index.js             # Express + Socket.IO, room broadcast
+├─ docs/screenshots/
+└─ Banner.png, Home.png, User1.png, User2.png
+```
 
-### Step 1: Clone the repository
+```mermaid
+flowchart LR
+    A[Browser A] <-->|Socket.IO| S[Node server]
+    B[Browser B] <-->|Socket.IO| S
+    S -->|socket.to room emit| A
+    S -->|socket.to room emit| B
+```
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Client | React 18, Create React App (`react-scripts` 5), react-router-dom 6, react-scroll-to-bottom, react-tsparticles |
+| Server | Node.js, Express, Socket.IO 4 |
+| Hosting | Client on Netlify, server on Render |
+
+## Setup
+
+### Prerequisites
+
+- Node.js 16+ and npm
+
+### Install and run
 
 ```bash
 git clone https://github.com/ArshvirSk/OnlyChat.git
+cd OnlyChat
 ```
 
-### Step 2: Install dependencies
-
-Navigate to the project directory and install the necessary Node.js packages.
-
-```bash
-cd client
-npm install
+```powershell
+git clone https://github.com/ArshvirSk/OnlyChat.git
+Set-Location OnlyChat
 ```
 
-and
+Server (terminal 1):
 
 ```bash
 cd server
 npm install
+npm start                 # Socket.IO server on http://localhost:3001
 ```
 
-### Step 3: Make changes in the files
-
-Go to **client/src/index.js** and uncomment these lines:
-
-```javascript
-// const socket = io.connect("https://chat-app-server-fwg2.onrender.com/");
-const socket = io.connect("http://localhost:3001");
-```
-
-### Step 4: Run the application
-
-Run the server application using the following command:
-
-```bash
-cd server
-npm start
-```
-
-Run the client application using the following command:
+Client (terminal 2):
 
 ```bash
 cd client
-npm start
+npm install
+npm start                 # http://localhost:3000
 ```
 
-## Usage
+To talk to the local server, switch the connection in `client/src/App.js` from the Render URL to `http://localhost:3001`.
 
-1. Joining a Room:
+### Environment variables
 
-   - When you access the application, you'll be prompted to enter a room name and your nickname. You can either create a new room by entering a unique room name or join an existing room by entering its name.
+Optional only: the server reads `PORT` (default `3001`) and `NODE_ENV`. No API keys are required.
 
-2. Sending Messages:
+## Testing
 
-   - Once inside the chat room, type your message in the input field and hit "Send." Your message will appear in the chat window, and all users in the room will receive it in real time 📩.
+`client/package.json` includes `@testing-library` as a dependency and CRA's `npm test` runner, but the repository contains no test files.
 
-3. Active Users:
+## License
 
-   - A list of active users in the chat room will be displayed on the side. You’ll be notified when a user joins or leaves the room 👥.
+No license file is present in this repository.
 
-4. Switching Rooms:
+---
 
-   - To switch rooms, simply refresh the page or open a new tab and enter a different room name.
-
-<div align="center">
-  <figure>
-    <a href="https://onlychatv1.netlify.app/" target="_blank" rel="noopener">
-      <img src="./User1.png" alt="Product showcase" />
-    </a>
-  </figure>
-  <figure>
-    <a href="https://onlychatv1.netlify.app/" target="_blank" rel="noopener">
-      <img src="./User2.png" alt="Product showcase" />
-    </a>
-  </figure>
-</div>
-
-## Acknowledgments
-
-- [Socket.io](https://socket.io/) for enabling real-time communication.
-- [Node.js](https://nodejs.org/en) for making server-side JavaScript development possible.
+Built by [Arshvir Singh Kalsi](https://github.com/ArshvirSk)
